@@ -103,6 +103,9 @@ string[] RCC = {
         "RCC-Roblox7a50c7a9033709b969e4586a497b888a.exe",
         "RCC-RobloxA5XGEOZ35LAFQUL2.exe",
         "RCC-RobloxAB1FEC8F0BB9C736E1454364EA6D7D38.exe",
+        "RCC-Roblox03683f72d1cbb3f87434ffca5afd5db2.exe",
+        "RCC-Roblox5EF3896D702123CA38B3ACF2FBB4EB78.exe",
+        "RCC-RobloxR7Z9CYTW7WBR95VW.exe",
 };
 
 Console.WriteLine("Roblox version downloader, made by icscata & forked by muser");
