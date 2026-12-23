@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.Linq.Expressions;
 using System.Xml.Linq;
@@ -114,7 +114,7 @@ string urlChoice = Console.ReadLine()!;
 
 string url;
 
-switch (urlChoice.ToLower())
+switch (urlChoice.ToLower().Trim())
 {
     case "prod":
         url = urls[0];
@@ -130,12 +130,15 @@ switch (urlChoice.ToLower())
         break;
 }
 
-Console.WriteLine("Please enter your client type (RobloxApp, Studio, RCCService): ");
+Console.WriteLine("Please enter your client type (RobloxApp/WindowsPlayer, Studio/Studio64, RCCService): ");
 string clientType = Console.ReadLine()!;
 //string clientType = "rccservice"; //todo add more downloaders
-switch (clientType.ToLower())
+switch (clientType.ToLower().Trim())
 {
     case "robloxapp":
+        await GetApp(Player, url, "robloxapp");
+        break;
+    case "windowsplayer":
         await GetApp(Player, url, "robloxapp");
         break;
     case "rccservice":
@@ -144,8 +147,11 @@ switch (clientType.ToLower())
     case "studio":
         await GetApp(Studio, url, "studio");
         break;
+    case "studio64":
+        await GetApp(Studio, url, "studio");
+        break;
     default:
-        Console.WriteLine("Enter a valid type please");
+        Console.WriteLine("Enter a valid type please next time");
         break;
 }
 
@@ -172,10 +178,10 @@ async Task<int> GetRCCService(string[] RCC, string url)
     string[] lines = [];
     for (i=0; i < RCC.Length; i++)
     {
-        Console.WriteLine($"Trying {url}{versionHash}-{RCC[i]}...");
+        Console.WriteLine($"Trying {url}{versionHash.Trim().ToLower()}-{RCC[i]}...");
         try
         {
-            await DownloadFileTaskAsync(client, $"{url}{versionHash}-{RCC[i]}", $"{versionHash}/{RCC[i]}");
+            await DownloadFileTaskAsync(client, $"{url}{versionHash.Trim().ToLower()}-{RCC[i]}", $"{versionHash}/{RCC[i]}");
             Console.WriteLine($"Found Hash!");
             found = true;
 
@@ -320,13 +326,13 @@ async Task<int> GetApp(Dictionary<string, string> App, string url, string type)
         .ToList();
     foreach (var name in fileNames)
     {
-        Console.WriteLine($"Downloading {versionHash}-{name}");
+        Console.WriteLine($"Downloading {versionHash.Trim().ToLower()}-{name}");
         try
         {
-            await DownloadFileTaskAsync(client, $"{url}{versionHash}-{name}", $"{versionHash}/{name}");
+            await DownloadFileTaskAsync(client, $"{url}{versionHash.Trim().ToLower()}-{name}", $"{versionHash}/{name}");
         }
         catch (Exception ex) {
-            Console.WriteLine($"WARNING: Didint find file {versionHash}-{name}, skipping file");
+            Console.WriteLine($"WARNING: Did not find file {versionHash.Trim().ToLower()}-{name}, skipping file");
             continue;
         }
         
