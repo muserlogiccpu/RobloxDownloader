@@ -114,7 +114,7 @@ string urlChoice = Console.ReadLine()!;
 
 string url;
 
-switch (urlChoice.ToLower().Trim())
+switch ((urlChoice?? "").ToLower().Trim())
 {
     case "prod":
         url = urls[0];
@@ -133,7 +133,7 @@ switch (urlChoice.ToLower().Trim())
 Console.WriteLine("Please enter your client type (RobloxApp/WindowsPlayer, Studio/Studio64, RCCService): ");
 string clientType = Console.ReadLine()!;
 //string clientType = "rccservice"; //todo add more downloaders
-switch (clientType.ToLower().Trim())
+switch ((clientType?? "").ToLower().Trim())
 {
     case "robloxapp":
         await GetApp(Player, url, "robloxapp");
@@ -160,10 +160,14 @@ async Task<int> GetRCCService(string[] RCC, string url)
     string appSettings = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<Settings>\r\n\t<ContentFolder>content</ContentFolder>\r\n\t<BaseUrl>http://www.roblox.com</BaseUrl>\r\n</Settings>\r\n";
     Console.WriteLine("Enter version-hash: ");
     string versionHash = Console.ReadLine()!;
-    if (versionHash.Length != 24)
+    if ((versionHash ?? "").Trim().ToLower().Length != 24)
     {
+	if((versionHash ?? "").Trim().ToLower().Length!=16||(versionHash ?? "").Trim().ToLower().StartsWith("version-")){
         Console.WriteLine("Invalid version-hash provided");
         return await GetRCCService(RCC, url);
+	}else{
+	versionHash="version-"+(versionHash ?? "").Trim().ToLower();
+}
     }
     HttpClient client = new HttpClient();
     string stringsExe = @"strings.exe";
@@ -178,10 +182,10 @@ async Task<int> GetRCCService(string[] RCC, string url)
     string[] lines = [];
     for (i=0; i < RCC.Length; i++)
     {
-        Console.WriteLine($"Trying {url}{versionHash.Trim().ToLower()}-{RCC[i]}...");
+        Console.WriteLine($"Trying {url}{(versionHash ?? "").Trim().ToLower()}-{RCC[i]}...");
         try
         {
-            await DownloadFileTaskAsync(client, $"{url}{versionHash.Trim().ToLower()}-{RCC[i]}", $"{versionHash}/{RCC[i]}");
+            await DownloadFileTaskAsync(client, $"{url}{(versionHash ?? "").Trim().ToLower()}-{RCC[i]}", $"{versionHash}/{RCC[i]}");
             Console.WriteLine($"Found Hash!");
             found = true;
 
@@ -244,8 +248,12 @@ async Task<int> GetApp(Dictionary<string, string> App, string url, string type)
     string versionHash = Console.ReadLine()!;
     if (versionHash.Length != 24)
     {
+if((versionHash ?? "").Trim().ToLower().Length!=16||versionHash.StartsWith("version-")){
         Console.WriteLine("Invalid version-hash provided");
         return await GetApp(App, url, type);
+}else{
+versionHash="version-"+(versionHash ?? "").Trim().ToLower();
+}
     }
     Console.WriteLine("Enter channel (only for prod)(enter nothing for LIVE): ");
     string channel = Console.ReadLine()!;
@@ -326,13 +334,13 @@ async Task<int> GetApp(Dictionary<string, string> App, string url, string type)
         .ToList();
     foreach (var name in fileNames)
     {
-        Console.WriteLine($"Downloading {versionHash.Trim().ToLower()}-{name}");
+        Console.WriteLine($"Downloading {(versionHash ?? "").Trim().ToLower()}-{name}");
         try
         {
-            await DownloadFileTaskAsync(client, $"{url}{versionHash.Trim().ToLower()}-{name}", $"{versionHash}/{name}");
+            await DownloadFileTaskAsync(client, $"{url}{(versionHash ?? "").Trim().ToLower()}-{name}", $"{versionHash}/{name}");
         }
         catch (Exception ex) {
-            Console.WriteLine($"WARNING: Did not find file {versionHash.Trim().ToLower()}-{name}, skipping file");
+            Console.WriteLine($"WARNING: Did not find file {(versionHash ?? "").Trim().ToLower()}-{name}, skipping file");
             continue;
         }
         
