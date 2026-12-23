@@ -4,4 +4,5 @@ Has support for gametest2, androdome, ROBLOX and it's branches (Such as zLive, e
 You can use the DeployHistory files found below to use with this tool.
 - [gametest2 postwipe](https://s3.amazonaws.com/setup.gametest2.robloxlabs.com/DeployHistory.txt)
 - [LIVE deployhistory, most hashes added](https://setup-rbxcdn.github.io/DeployHistory.txt)
-- [gametest2 prewipe](
+- [gametest2 prewipe](https://raw.githubusercontent.com/muserlogiccpu/RobloxDownloader/refs/heads/main/gt2dh.txt)
+- [ZLive deployhistory, some hashes added](https://raw.githubusercontent.com/muserlogiccpu/RobloxDownloader/refs/heads/main/DeployHistory.txt)
