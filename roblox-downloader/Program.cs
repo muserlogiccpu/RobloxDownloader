@@ -248,7 +248,7 @@ async Task<int> GetApp(Dictionary<string, string> App, string url, string type)
         url = $"{url}channel/{channel}/";
         //Console.WriteLine(url);
         /*HttpResponseMessage response1 = await client.GetAsync($"{url}version");
-        if (response1.StatusCode == System.Net.HttpStatusCode.Forbidden)
+        if (response1.StatusCode == System.Net.HttpStatusCode.Forbidden || response1.StatusCode == System.Net.HttpStatusCode.NotFound)
         {
             Console.WriteLine("Invalid channel provided");
             return await GetApp(App, url, type);
@@ -256,7 +256,7 @@ async Task<int> GetApp(Dictionary<string, string> App, string url, string type)
     }
     HttpResponseMessage response = await client.GetAsync($"{url}{versionHash}-rbxPkgManifest.txt");
     bool hasPkg = true;
-    if (response.StatusCode == System.Net.HttpStatusCode.Forbidden)
+    if (response.StatusCode == System.Net.HttpStatusCode.Forbidden || response.StatusCode == System.Net.HttpStatusCode.NotFound)
     {
         //Console.WriteLine("Client does not have rbxPkgManifest, please ping me to implement a method to download earlier clients");
         //return await GetApp(App, url);
