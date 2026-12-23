@@ -178,21 +178,21 @@ async Task<int> GetRCCService(string[] RCC, string url)
     int i;
     bool found = false;
     Console.WriteLine("Creating folder for downloading..");
-    System.IO.Directory.CreateDirectory(versionHash);
+    System.IO.Directory.CreateDirectory((versionHash ?? "").Trim().ToLower());
     string[] lines = [];
     for (i=0; i < RCC.Length; i++)
     {
         Console.WriteLine($"Trying {url}{(versionHash ?? "").Trim().ToLower()}-{RCC[i]}...");
         try
         {
-            await DownloadFileTaskAsync(client, $"{url}{(versionHash ?? "").Trim().ToLower()}-{RCC[i]}", $"{versionHash}/{RCC[i]}");
+            await DownloadFileTaskAsync(client, $"{url}{(versionHash ?? "").Trim().ToLower()}-{RCC[i]}", $"{(versionHash ?? "").Trim().ToLower()}/{RCC[i]}");
             Console.WriteLine($"Found Hash!");
             found = true;
 
             var psi = new ProcessStartInfo
             {
                 FileName = stringsExe,
-                Arguments = $"-accepteula -u \"{versionHash}/{RCC[i]}\"",
+                Arguments = $"-accepteula -u \"{(versionHash ?? "").Trim().ToLower()}/{RCC[i]}\"",
                 RedirectStandardOutput = true,
                 UseShellExecute = false,
                 CreateNoWindow = true
@@ -213,7 +213,7 @@ async Task<int> GetRCCService(string[] RCC, string url)
     if (!found)
     {
         Console.WriteLine("No hash found, quitting");
-        System.IO.Directory.Delete(versionHash);
+        System.IO.Directory.Delete((versionHash ?? "").Trim().ToLower());
         return 1;
     }
 
@@ -223,18 +223,18 @@ async Task<int> GetRCCService(string[] RCC, string url)
     foreach (var name in fileNames)
     {
         try {
-            Console.WriteLine($"Downloading {versionHash}-{name}");
-            await DownloadFileTaskAsync(client, $"{url}{versionHash}-{name}", $"{versionHash}/{name}");
-            Console.WriteLine($"Extracting {versionHash}-{name}");
-            System.IO.Compression.ZipFileEx.ExtractToDirectory($"{versionHash}/{name}", $"{versionHash}");
-            File.Delete($"{versionHash}/{name}");
+            Console.WriteLine($"Downloading {(versionHash ?? "").Trim().ToLower()}-{name}");
+            await DownloadFileTaskAsync(client, $"{url}{(versionHash ?? "").Trim().ToLower()}-{name}", $"{(versionHash ?? "").Trim().ToLower()}/{name}");
+            Console.WriteLine($"Extracting {(versionHash ?? "").Trim().ToLower()}-{name}");
+            System.IO.Compression.ZipFileEx.ExtractToDirectory($"{(versionHash ?? "").Trim().ToLower()}/{name}", $"{(versionHash ?? "").Trim().ToLower()}");
+            File.Delete($"{(versionHash ?? "").Trim().ToLower()}/{name}");
         }
         catch (Exception e) {
-            Console.WriteLine($"{e.Message}, if 403 do not wory, some assets may not be available");
+            Console.WriteLine($"{e.Message}, if 403/404 don't worry, some assets may not be available (404 = androdome)");
         }
     }
     Console.WriteLine("Creating AppSettings.xml...");
-    File.WriteAllText($"{versionHash}/AppSettings.xml", appSettings);
+    File.WriteAllText($"{(versionHash ?? "").Trim().ToLower()}/AppSettings.xml", appSettings);
     Console.WriteLine("Done!");
     return 0;
 }
@@ -246,7 +246,7 @@ async Task<int> GetApp(Dictionary<string, string> App, string url, string type)
     string appSettings = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<Settings>\r\n\t<ContentFolder>content</ContentFolder>\r\n\t<BaseUrl>http://www.roblox.com</BaseUrl>\r\n</Settings>\r\n";
     Console.WriteLine("Enter version-hash: ");
     string versionHash = Console.ReadLine()!;
-    if (versionHash.Length != 24)
+    if ((versionHash ?? "").Trim().ToLower().Length != 24)
     {
 if((versionHash ?? "").Trim().ToLower().Length!=16||versionHash.StartsWith("version-")){
         Console.WriteLine("Invalid version-hash provided");
@@ -268,7 +268,7 @@ versionHash="version-"+(versionHash ?? "").Trim().ToLower();
             return await GetApp(App, url, type);
         }*/
     }
-    HttpResponseMessage response = await client.GetAsync($"{url}{versionHash}-rbxPkgManifest.txt");
+    HttpResponseMessage response = await client.GetAsync($"{url}{(versionHash ?? "").Trim().ToLower()}-rbxPkgManifest.txt");
     bool hasPkg = true;
     if (response.StatusCode == System.Net.HttpStatusCode.Forbidden || response.StatusCode == System.Net.HttpStatusCode.NotFound)
     {
@@ -278,7 +278,7 @@ versionHash="version-"+(versionHash ?? "").Trim().ToLower();
         hasPkg = false;
     }
     Console.WriteLine("Creating folder for downloading..");
-    System.IO.Directory.CreateDirectory(versionHash);
+    System.IO.Directory.CreateDirectory((versionHash ?? "").Trim().ToLower());
     string[] lines = { };
     if (hasPkg) {
         string content = await response.Content.ReadAsStringAsync();
@@ -305,17 +305,17 @@ versionHash="version-"+(versionHash ?? "").Trim().ToLower();
                 break;
         }
         try {
-            await DownloadFileTaskAsync(client, $"{url}{versionHash}-{bootstrapperName}", $"{versionHash}/{bootstrapperName}");
+            await DownloadFileTaskAsync(client, $"{url}{(versionHash ?? "").Trim().ToLower()}-{bootstrapperName}", $"{(versionHash ?? "").Trim().ToLower()}/{bootstrapperName}");
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Invalid version-hash provided, ex{ex.Message}, url{url}{versionHash}-{bootstrapperName}");
+            Console.WriteLine($"Invalid version-hash provided, ex{ex.Message}, url{url}{(versionHash ?? "").Trim().ToLower()}-{bootstrapperName}. If ur downloading from androdome ping me and ill try to implement the file reading from index.");
             return await GetApp(App, url, type);
         }
         var psi = new ProcessStartInfo
         {
             FileName = stringsExe,
-            Arguments = $"-accepteula -u \"{versionHash}/{bootstrapperName}\"",
+            Arguments = $"-accepteula -u \"{(versionHash ?? "").Trim().ToLower()}/{bootstrapperName}\"",
             RedirectStandardOutput = true,
             UseShellExecute = false,
             CreateNoWindow = true
@@ -337,31 +337,31 @@ versionHash="version-"+(versionHash ?? "").Trim().ToLower();
         Console.WriteLine($"Downloading {(versionHash ?? "").Trim().ToLower()}-{name}");
         try
         {
-            await DownloadFileTaskAsync(client, $"{url}{(versionHash ?? "").Trim().ToLower()}-{name}", $"{versionHash}/{name}");
+            await DownloadFileTaskAsync(client, $"{url}{(versionHash ?? "").Trim().ToLower()}-{name}", $"{(versionHash ?? "").Trim().ToLower()}/{name}");
         }
         catch (Exception ex) {
-            Console.WriteLine($"WARNING: Did not find file {(versionHash ?? "").Trim().ToLower()}-{name}, skipping file");
+            Console.WriteLine($"WARNING: Did not find {(versionHash ?? "").Trim().ToLower()}-{name}, skipping file");
             continue;
         }
         
-        Console.WriteLine($"Extracting {versionHash}-{name}");
+        Console.WriteLine($"Extracting {(versionHash ?? "").Trim().ToLower()}-{name}");
         string location;
         try
         {
-            location = $"{versionHash}/{App[name]}/";
+            location = $"{(versionHash ?? "").Trim().ToLower()}/{App[name]}/";
         }
         catch (Exception ex)
         {
             if (name.Contains("content"))
             {
-                location = $"{versionHash}/{name.Replace("-", "/").Replace(".zip", "")}/"; //works most of the time for this
+                location = $"{(versionHash ?? "").Trim().ToLower()}/{name.Replace("-", "/").Replace(".zip", "")}/"; //works most of the time for this
             } else
             {
-                location = $"{versionHash}/";
+                location = $"{(versionHash ?? "").Trim().ToLower()}/";
             }
         }
-        System.IO.Compression.ZipFileEx.ExtractToDirectory($"{versionHash}/{name}", location);
-        File.Delete($"{versionHash}/{name}");
+        System.IO.Compression.ZipFileEx.ExtractToDirectory($"{(versionHash ?? "").Trim().ToLower()}/{name}", location);
+        File.Delete($"{(versionHash ?? "").Trim().ToLower()}/{name}");
     }
     var fileexe = lines
     .Where(line => line.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
@@ -369,25 +369,25 @@ versionHash="version-"+(versionHash ?? "").Trim().ToLower();
     if (!hasPkg)
     {
         Console.WriteLine("Creating AppSettings.xml...");
-        File.WriteAllText($"{versionHash}/AppSettings.xml", appSettings);
+        File.WriteAllText($"{(versionHash ?? "").Trim().ToLower()}/AppSettings.xml", appSettings);
         Console.WriteLine("Done!");
         return 0;
     }
     foreach (var exe in fileexe)
     {
-        Console.WriteLine($"Downloading {versionHash}-{exe}");
+        Console.WriteLine($"Downloading {(versionHash ?? "").Trim().ToLower()}-{exe}");
         try
         {
-            await DownloadFileTaskAsync(client, $"{url}{versionHash}-{exe}", $"{versionHash}/{exe}");
+            await DownloadFileTaskAsync(client, $"{url}{(versionHash ?? "").Trim().ToLower()}-{exe}", $"{(versionHash ?? "").Trim().ToLower()}/{exe}");
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"WARNING: Didint find file {versionHash}-{exe}, skipping file");
+            Console.WriteLine($"WARNING: Did not find {(versionHash ?? "").Trim().ToLower()}-{exe}, skipping file");
             continue;
         }
     }
     Console.WriteLine("Creating AppSettings.xml...");
-    File.WriteAllText($"{versionHash}/AppSettings.xml", appSettings);
+    File.WriteAllText($"{(versionHash ?? "").Trim().ToLower()}/AppSettings.xml", appSettings);
     Console.WriteLine("Done!");
     return 0;
 }
