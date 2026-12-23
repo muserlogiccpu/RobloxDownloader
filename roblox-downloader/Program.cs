@@ -123,7 +123,7 @@ switch (urlChoice.ToLower())
         url = urls[1];
         break;
     case "androdome":
-        url = urls[1];
+        url = urls[2];
         break;
     default:
         url = urls[0];
