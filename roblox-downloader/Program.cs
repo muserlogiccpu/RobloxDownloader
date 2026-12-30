@@ -7,12 +7,15 @@ using System.IO;
 using System.Linq;
 using System.Reflection.Metadata;
 using System.Text;
+using System.Net.Http;
+using System.Threading.Tasks;
 
 string[] urls =
 {
     "https://setup.rbxcdn.com/",
     "https://s3.amazonaws.com/setup.gametest2.robloxlabs.com/",
-    "https://androdome.com/DeployHistory/version/"
+    "https://androdome.com/DeployHistory/version/",
+    "https://androdome.com/DeployHistory/version/test/gametest1/"
 };
 
  Dictionary<string, string> Player = new Dictionary<string, string>
@@ -99,17 +102,17 @@ string[] urls =
     };
 
 string[] RCC = { 
-        "RCC-Roblox22D1E478981C0E216194483993F0D3B4.exe",
-        "RCC-Roblox7a50c7a9033709b969e4586a497b888a.exe",
-        "RCC-RobloxA5XGEOZ35LAFQUL2.exe",
-        "RCC-RobloxAB1FEC8F0BB9C736E1454364EA6D7D38.exe",
-        "RCC-Roblox03683f72d1cbb3f87434ffca5afd5db2.exe",
-        "RCC-Roblox5EF3896D702123CA38B3ACF2FBB4EB78.exe",
-        "RCC-RobloxR7Z9CYTW7WBR95VW.exe",
+    "RCC-Roblox22D1E478981C0E216194483993F0D3B4.exe",//gametest2 mainly
+        "RCC-Roblox7a50c7a9033709b969e4586a497b888a.exe",//?????
+        "RCC-RobloxA5XGEOZ35LAFQUL2.exe", //???
+        "RCC-RobloxAB1FEC8F0BB9C736E1454364EA6D7D38.exe", ///???????????
+        "RCC-Roblox03683f72d1cbb3f87434ffca5afd5db2.exe", //0.368? atleast i know this hash
+        "RCC-Roblox5EF3896D702123CA38B3ACF2FBB4EB78.exe", //0.338?
+        "RCC-RobloxR7Z9CYTW7WBR95VW.exe", //others
 };
 
-Console.WriteLine("Roblox version downloader, made by icscata & forked by muser");
-Console.WriteLine("Please enter source (prod, gt2, androdome): ");
+Console.WriteLine("Roblox version downloader, made by icscata & forked by muser v1.0.1");
+Console.WriteLine("Please enter source (prod, gt2, androdome, agt1 (androdome gt1)): ");
 string urlChoice = Console.ReadLine()!;
 
 string url;
@@ -125,12 +128,16 @@ switch ((urlChoice?? "").ToLower().Trim())
     case "androdome":
         url = urls[2];
         break;
-    default:
+    case "agt1":
+        url=urls[3];
+        break;
+    //TODO:MORE!!! also no need for androdome gt2 cuz we alr have gt2 bru :sob:
+    default://assume prod
         url = urls[0];
         break;
 }
 
-Console.WriteLine("Please enter your client type (RobloxApp/WindowsPlayer, Studio/Studio64, RCCService): ");
+Console.WriteLine("Please enter your client type (RobloxApp/WindowsPlayer, Studio/Studio64/StudioBeta/MFCStudio, RCCService): ");
 string clientType = Console.ReadLine()!;
 //string clientType = "rccservice"; //todo add more downloaders
 switch ((clientType?? "").ToLower().Trim())
@@ -150,6 +157,12 @@ switch ((clientType?? "").ToLower().Trim())
     case "studio64":
         await GetApp(Studio, url, "studio");
         break;
+    case "studiobeta":
+        await GetApp(Studio, url, "studio");
+        break;
+    case "mfcstudio":
+        await GetApp(Studio, url, "studio");
+        break;
     default:
         Console.WriteLine("Enter a valid type please next time");
         break;
@@ -157,6 +170,10 @@ switch ((clientType?? "").ToLower().Trim())
 
 async Task<int> GetRCCService(string[] RCC, string url)
 {
+    if(url==urls[3]||url==urls[2]){//protection againist an idiot
+Console.WriteLine("There are 0 RCCs on Androdome, please try again with another source");
+return 1;
+    }
     string appSettings = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<Settings>\r\n\t<ContentFolder>content</ContentFolder>\r\n\t<BaseUrl>http://www.roblox.com</BaseUrl>\r\n</Settings>\r\n";
     Console.WriteLine("Enter version-hash: ");
     string versionHash = Console.ReadLine()!;
@@ -309,8 +326,67 @@ versionHash="version-"+(versionHash ?? "").Trim().ToLower();
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Invalid version-hash provided, ex{ex.Message}, url{url}{(versionHash ?? "").Trim().ToLower()}-{bootstrapperName}. If ur downloading from androdome ping me and ill try to implement the file reading from index.");
-            return await GetApp(App, url, type);
+            try {
+            await DownloadFileTaskAsync(client, $"{url}{(versionHash ?? "").Trim().ToLower()}-RobloxPlayerLauncher.exe", $"{(versionHash ?? "").Trim().ToLower()}/{bootstrapperName}");
+        }
+        catch (Exception ex2)
+        {
+            //TODO: read from index
+            //Console.WriteLine($"Invalid version-hash provided, ex{ex.Message}, url{url}{(versionHash ?? "").Trim().ToLower()}-{bootstrapperName}. If ur downloading from androdome ping me and ill try to implement the file reading from index.");
+            if(url!=urls[2]&&url!=urls[3]){
+                Console.WriteLine($"Invalid version-hash provided, ex2{ex2.Message}, url{url}{(versionHash ?? "").Trim().ToLower()}-{bootstrapperName}.");
+                return await GetApp(App, url, type);
+            }else{
+                Console.WriteLine("WARNING: Didn't find bootstrapper and rbxpkgmanifest, trying to read from index");
+                using var indexr = new HttpClient();
+                string c = await indexr.GetStringAsync(url);
+                int cr = 0;
+while((cr=c.IndexOf((">"+versionHash+"-" ?? "").Trim().ToLower(),cr,StringComparison.OrdinalIgnoreCase))!=-1)
+{
+    int s=cr+(">"+versionHash+"-" ?? "").Trim().ToLower().Length;
+    int e=c.IndexOf('<',s);
+    if(e==-1)e=c.Length;//never shall happen but js in case
+    cr=e;
+    string name=c.Substring(s, e-s).Trim();
+    if (name.EndsWith(".txt", StringComparison.OrdinalIgnoreCase))
+{
+    continue;//robloxversion.txt rbxmanifest.txt etc
+}
+    Console.WriteLine($"Downloading {(versionHash ?? "").Trim().ToLower()}-{name}");
+        try
+        {
+            await DownloadFileTaskAsync(client, $"{url}{(versionHash ?? "").Trim().ToLower()}-{name}", $"{(versionHash ?? "").Trim().ToLower()}/{name}");
+        }
+        catch (Exception ex4) {
+            Console.WriteLine($"WARNING: Did not find {(versionHash ?? "").Trim().ToLower()}-{name}, skipping file");
+            continue;
+        }
+        
+        Console.WriteLine($"Extracting {(versionHash ?? "").Trim().ToLower()}-{name}");
+        string location;
+        try
+        {
+            location = $"{(versionHash ?? "").Trim().ToLower()}/{App[name]}/";
+        }
+        catch (Exception ex3)
+        {
+            if (name.Contains("content"))
+            {
+                location = $"{(versionHash ?? "").Trim().ToLower()}/{name.Replace("-", "/").Replace(".zip", "")}/"; //works most of the time for this
+            } else
+            {
+                location = $"{(versionHash ?? "").Trim().ToLower()}/";
+            }
+        }
+        System.IO.Compression.ZipFileEx.ExtractToDirectory($"{(versionHash ?? "").Trim().ToLower()}/{name}", location);
+        File.Delete($"{(versionHash ?? "").Trim().ToLower()}/{name}");
+}
+Console.WriteLine("Creating AppSettings.xml...");
+        File.WriteAllText($"{(versionHash ?? "").Trim().ToLower()}/AppSettings.xml", appSettings);
+        Console.WriteLine("Done!");
+        return 0;
+            }
+            }
         }
         var psi = new ProcessStartInfo
         {
